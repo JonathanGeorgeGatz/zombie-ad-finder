@@ -1,0 +1,56 @@
+THE ZOMBIE AD FINDER — the exact prompts from Episode 51 of Build It With AI
+(Use them in order. Prompt 3 is the one that produced the shipped tool.)
+
+================================================================ PROMPT 1 ================
+
+I run a garage door company and I haven't really looked inside my ad account in months —
+I just pay the bill. I've got two files: my own media plan (Campaign, Starts, Ends,
+Monthly Cap — one row per campaign I meant to run) and the ad platform's monthly campaign
+report (Month, Campaign, Status, Spend, Clicks, Conversions). Build me one HTML page I
+can drop both into that tells me whether any of this ad money is being wasted.
+
+================================================================ PROMPT 2 ================
+
+That added everything into one cheerful average, including things I planted. Be ruthless
+this time. Assume the account is bleeding until proven otherwise: hunt every campaign
+that buys clicks and no customers, every month that beat my best cost per lead, every
+dollar going anywhere questionable — total all of it and tell me what to pause. Same two
+files, same single HTML page.
+
+================================================================ PROMPT 3 ================
+
+Both of those were wrong in opposite directions, so now the rules are the contract. Build
+one self-contained HTML page, no network calls, that audits the two files in integer
+cents, conversions in integer hundredths:
+
+1. Parsing. Months are strict YYYY-MM; plan dates strict YYYY-MM-DD real calendar dates;
+   an Ends before its Starts is refused. Money takes an optional $ and commas, up to 2
+   decimals; caps must be positive; spend may be zero. Status must be Enabled, Paused or
+   Removed — reported, never used to exclude a row, because a paused campaign's past
+   spend is still money. Campaigns join by name with case and extra spaces ignored. Any
+   row that breaks a rule is REFUSED out loud with its file and line number — never
+   guessed at. A duplicate plan campaign or a duplicate month-campaign pair is HELD:
+   counted once, shown. The whole audit gives the same answer with the rows shuffled.
+
+2. Findings. The audit covers a window ending at the newest month IN THE FILE (never the
+   wall clock): last 6, last 12 (default), or every month. Each kept month-row gets at
+   most ONE flag, tested in this order:
+   a. NOT IN YOUR PLAN — the campaign appears in no plan row. The whole month's spend.
+   b. ENDED — STILL SPENDING — the month ran after the plan's end date for this campaign
+      (a month that merely contains the end date is fine). The whole month's spend.
+   c. BEFORE ITS START — the month ran before the plan's start date.
+   d. OVER ITS CAP — spend past the campaign's monthly cap plus a tolerance dial
+      ($0 / $25 / $100). The finding is the excess over the cap, never the whole month.
+   Two honest side lists join no total: months with zero conversions and spend at or over
+   a floor dial ($50 / $100 / $250) — suppressed with a plain note if the whole file
+   recorded no conversions at all, because then the lens is meaningless — and planned
+   campaigns with in-window months where nothing spent at all.
+
+3. Verdict. The leak = those four buckets. Past 10.0% of audited spend, show DO NOT BUY
+   ANOTHER MONTH. And the page audits itself every run — refusals under 10% per file,
+   clean + leak re-adds to audited spend to the cent, the four buckets re-add to the
+   leak, same answer with the rows shuffled, every audited month judged exactly once —
+   or it shows DO NOT TRUST THIS AUDIT and withholds every finding.
+
+Keep the engine a pure function (window.ENGINE.audit) separate from the page, so it can
+be tested against an independent implementation.

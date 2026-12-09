@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Zombie Ad Finder — free ad-spend audit from Build It With AI</title>
+<meta name="description" content="A free, offline tool that reads your own media plan and your ad platform's monthly export and totals the spend your plan never approved: campaigns still spending after they ended, spend in no plan row, months over their caps.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%23333f47"/><rect x="9" y="5" width="14" height="22" rx="2.5" fill="%23e8e4da"/><rect x="13.4" y="9" width="5.2" height="9" rx="2.4" fill="%23333f47"/><rect x="14.4" y="10.2" width="3.2" height="4.4" rx="1.6" fill="%23b3362b"/><circle cx="11" cy="7" r=".9" fill="%23959b8e"/><circle cx="21" cy="7" r=".9" fill="%23959b8e"/><circle cx="11" cy="25" r=".9" fill="%23959b8e"/><circle cx="21" cy="25" r=".9" fill="%23959b8e"/><rect x="12" y="21.4" width="8" height="1.6" rx=".8" fill="%23b7bcae"/></svg>'>
+<style>
+:root{--bg:#efebe2;--card:#f7f4ec;--ink:#23282b;--mute:#5d655f;--dim:#8b9188;--line:#d3cdbd;--brand:#333f47;
+  --brand-ink:#e9e6dc;--accent:#b3362b;--bad:#a23131;--amber:#8a6215;--good:#15756a;--steel:#46586a;--plate:#f2eee4;--screw:#aeb4a6;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--s:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#13171a;--card:#1b2126;--ink:#e6e3d8;
+  --mute:#a7ada1;--dim:#737a70;--line:#333c42;--brand:#283239;--brand-ink:#e9e6dc;--accent:#e06a52;--bad:#e06a6a;--amber:#d1a243;--good:#58b3a4;--steel:#9eb1c2;--plate:#20262b;--screw:#4e585f}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 var(--s)}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+a{color:var(--accent)}
+.allt-strip{display:none}
+@media (max-width:560px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}
+.bar{background:var(--brand);color:var(--brand-ink)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding:12px 18px}
+.bar b{font:700 17px/1.1 var(--m);letter-spacing:.02em;text-transform:uppercase}
+.bar a{color:var(--brand-ink);margin-left:auto;font-size:14px;font-weight:600}
+.eyebrow{font:700 12px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:40px}
+h1{font:700 clamp(30px,5.6vw,50px)/1.08 var(--m);letter-spacing:-.015em;margin:12px 0 14px;text-transform:uppercase}
+.sub{color:var(--mute);max-width:64ch}
+.cta{display:inline-block;background:var(--accent);color:#fff;font:700 17px var(--s);
+  padding:14px 24px;border-radius:4px;text-decoration:none;margin:10px 12px 0 0;box-shadow:0 2px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.cta.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+.panelrow{display:flex;gap:12px;flex-wrap:wrap;margin:36px 0 8px}
+.plate{position:relative;background:var(--plate);border:1.5px solid var(--line);border-radius:3px;
+  padding:12px 10px 10px;width:170px;box-shadow:0 2px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.plate::before,.plate::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff7,transparent 60%),var(--screw);bottom:6px}
+.plate::before{left:6px}.plate::after{right:6px}
+.plate .top{display:flex;gap:9px;align-items:flex-start}
+.sw{flex:0 0 24px;width:24px;height:42px;border-radius:4px;background:color-mix(in srgb,var(--line) 55%,var(--card));border:1.5px solid var(--line);position:relative}
+.sw i{position:absolute;left:3px;right:3px;height:17px;border-radius:3px;background:linear-gradient(var(--steel),color-mix(in srgb,var(--steel) 70%,black))}
+.sw.onpos i{top:3px}.sw.offpos i{bottom:3px}
+.plate.hot{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--plate))}
+.plate.hot .sw i{background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 65%,black))}
+.plate.ghost{border-style:dashed;border-color:var(--bad)}
+.plate h4{margin:0;font:700 12px/1.3 var(--m);letter-spacing:.02em;text-transform:uppercase}
+.plate .tag{display:inline-block;font:700 9.5px var(--m);letter-spacing:.04em;padding:2px 6px;border:1.5px solid var(--bad);color:var(--bad);border-radius:2px;margin-top:7px}
+.plate .tag.a{border-color:var(--amber);color:var(--amber)}
+.plate .tag.m{border-color:var(--mute);color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px;margin:14px 0;
+  box-shadow:0 1px 0 rgba(40,45,38,.16),0 10px 22px -16px rgba(40,45,38,.55)}
+.card h3{margin:0 0 6px;font:800 14px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
+.k{font:600 14px var(--m)}
+footer{margin:50px 0 34px;color:var(--mute);font-size:13.5px}
+</style>
+<!-- share preview (og.png) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build It With AI">
+<meta property="og:title" content="The Zombie Ad Finder — free ad-spend audit from Build It With AI">
+<meta property="og:description" content="A free, offline tool that reads your own media plan and your ad platform&#x27;s monthly export and totals the spend your plan never approved: campaigns still spending after they ended, spend in no plan row, months over their caps.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/zombie-ad-finder/">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/zombie-ad-finder/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Zombie Ad Finder — free small-business tool from Build It With AI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Zombie Ad Finder — free ad-spend audit from Build It With AI">
+<meta name="twitter:description" content="A free, offline tool that reads your own media plan and your ad platform&#x27;s monthly export and totals the spend your plan never approved: campaigns still spending after they ended, spend in no plan row, months over their caps.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/zombie-ad-finder/og.png">
+</head>
+<body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
+<header class="bar"><div class="wrap">
+  <b>The Zombie Ad Finder</b>
+  <a href="https://jonathangeorgegatz.github.io/tools/">More free tools</a>
+</div></header>
+<main class="wrap">
+  <div class="eyebrow">Build It With AI · Episode 51 · free tool</div>
+  <h1>An ad can outlive<br>the thing it sells</h1>
+  <p class="sub">An ad account will happily keep buying clicks for a special you stopped offering in
+  March, run a campaign nobody remembers creating, and slide past its budget a little every month.
+  This page reads your own media plan and the platform's monthly export — on your computer, nothing
+  uploaded — holds every campaign-month against the plan, and totals the spend your plan never
+  approved.</p>
+  <a class="cta" href="tool.html">Open the tool</a>
+  <a class="cta ghost" href="zombie-ad-finder-kit.zip">Download the full kit</a>
+  <div class="panelrow">
+    <div class="plate hot"><div class="top"><div class="sw onpos"><i></i></div><h4>Spring Tune-Up $49 Special</h4></div><span class="tag">ENDED — STILL SPENDING ×8</span></div>
+    <div class="plate hot ghost"><div class="top"><div class="sw onpos"><i></i></div><h4>Smart Opener Upgrade</h4></div><span class="tag">NOT IN YOUR PLAN</span></div>
+    <div class="plate"><div class="top"><div class="sw onpos"><i></i></div><h4>Garage Door Repair</h4></div><span class="tag a">OVER CAP ×1</span></div>
+    <div class="plate"><div class="top"><div class="sw offpos"><i></i></div><h4>Insulated Door Promo</h4></div><span class="tag m">SILENT ×3</span></div>
+  </div>
+  <div class="card"><h3>What it holds each campaign-month against</h3>
+    <ul>
+      <li><span class="k">ENDED — STILL SPENDING</span> — the plan gave this campaign an end date; the month ran after it. The whole month is the finding.</li>
+      <li><span class="k">NOT IN YOUR PLAN</span> — spend by a campaign that appears in no plan row.</li>
+      <li><span class="k">BEFORE ITS START</span> — a month spent before the campaign's planned start.</li>
+      <li><span class="k">OVER ITS CAP</span> — a month past its own cap; the finding is the excess, with a tolerance dial.</li>
+      <li>Plus two honest side lists that join no total: months that spent real money and bought no lead, and planned campaigns that went quiet without anyone noticing.</li>
+    </ul>
+  </div>
+  <div class="card"><h3>What's in the kit</h3>
+    <ul>
+      <li>The tool (one HTML file, runs offline) and its landing page</li>
+      <li>The three exact prompts from the episode, unedited</li>
+      <li>Both wrong builds — v1 and v2, runnable, every lie flagged in a comment</li>
+      <li>The written spec, and an independent Python implementation to check the page's math</li>
+      <li>Dovetail Garage Door Co. — a fictional ad account, 23 months, every fault planted on purpose (including a deliberately wrecked export)</li>
+    </ul>
+  </div>
+  <div class="card"><h3>Your own files</h3>
+    <p style="margin:0">The ads file is your platform's campaign report, segmented by month, downloaded
+    as CSV and retitled to <span class="k">Month, Campaign, Status, Spend, Clicks, Conversions</span>.
+    The plan file is ten minutes of honest typing: every campaign you meant to run —
+    <span class="k">Campaign, Starts, Ends, Monthly Cap</span> — with a blank Ends for ongoing ones.
+    Dates are <span class="k">YYYY-MM-DD</span>, months are <span class="k">YYYY-MM</span>. The three
+    dials — audit window, cap tolerance, no-lead floor — are yours to set. A flag is a question for
+    your ad account, never proof of anything about the people who run it.</p>
+  </div>
+  <footer>From <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a> ·
+    <a href="https://jonathangeorgegatz.github.io/tools/">all the free tools</a> ·
+    fictional sample data · reads your files and changes nothing · not financial or advertising advice</footer>
+</main>
+</body>
+</html>

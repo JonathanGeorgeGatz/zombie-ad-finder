@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v1 — the first build (wrong on purpose)</title>
+<style>body{font:15px/1.5 system-ui;margin:24px;max-width:720px}pre{background:#f2f0e8;padding:12px;overflow:auto}b.warn{color:#b3362b}</style></head><body>
+<h1>Episode 51 — build v1 (prompt 1)</h1>
+<p><b class="warn">This build is WRONG ON PURPOSE</b> and kept runnable so you can watch it lie.
+Open <code>v1_engine.js</code> — every lie carries a <code>&lt;-- LIE</code> comment. It averages the whole account into
+one cheerful cost-per-lead, never looks at the plan's Starts or Ends columns (a campaign spending eight months after
+its end date is just another line item), joins plan to export by exact string so one extra space means "no budget on
+file — skipped", drops every Paused and Removed row as "not current", and counts a duplicated export row twice.</p>
+<p>Load the two sample files from <code>sample/</code> (or your own):</p>
+<p>plan: <input type="file" id="pl"> ads: <input type="file" id="ad"> <button id="go">Run v1</button></p>
+<pre id="out">—</pre>
+<script src="v1_engine.js"></script>
+<script>
+var tp=null,ta=null;function rd(i,cb){var x=new FileReader();x.onload=function(){cb(String(x.result))};x.readAsText(i.files[0])}
+document.getElementById("go").onclick=function(){var ip=document.getElementById("pl"),ia=document.getElementById("ad");
+if(!ip.files[0]||!ia.files[0]){alert("load both files");return}
+rd(ip,function(x){tp=x;rd(ia,function(y){ta=y;document.getElementById("out").textContent=JSON.stringify(V1.review(tp,ta),null,2)})})};
+</script></body></html>

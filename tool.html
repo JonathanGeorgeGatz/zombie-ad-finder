@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Zombie Ad Finder — ads still spending for offers you ended</title>
+<meta name="description" content="Free offline tool: audit your ad platform's monthly campaign export against your own media plan — campaigns still spending after their end date, spend that appears in no plan row, months over their caps, and months that bought no lead.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="%23333f47"/><rect x="9" y="5" width="14" height="22" rx="2.5" fill="%23e8e4da"/><rect x="13.4" y="9" width="5.2" height="9" rx="2.4" fill="%23333f47"/><rect x="14.4" y="10.2" width="3.2" height="4.4" rx="1.6" fill="%23b3362b"/><circle cx="11" cy="7" r=".9" fill="%23959b8e"/><circle cx="21" cy="7" r=".9" fill="%23959b8e"/><circle cx="11" cy="25" r=".9" fill="%23959b8e"/><circle cx="21" cy="25" r=".9" fill="%23959b8e"/><rect x="12" y="21.4" width="8" height="1.6" rx=".8" fill="%23b7bcae"/></svg>'>
+<style>
+:root{
+  --bg:#efebe2; --card:#f7f4ec; --card2:#eae5d8; --ink:#23282b; --mute:#5d655f; --dim:#8b9188;
+  --line:#d3cdbd; --brand:#333f47; --brand-ink:#e9e6dc; --accent:#b3362b; --good:#15756a;
+  --bad:#a23131; --amber:#8a6215; --steel:#46586a; --plate:#f2eee4; --screw:#aeb4a6;
+  --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --s:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:4px; --shadow:0 1px 0 rgba(40,45,38,.16),0 10px 22px -16px rgba(40,45,38,.55);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#13171a; --card:#1b2126; --card2:#232a30; --ink:#e6e3d8; --mute:#a7ada1; --dim:#737a70;
+  --line:#333c42; --brand:#283239; --brand-ink:#e9e6dc; --accent:#e06a52; --good:#58b3a4;
+  --bad:#e06a6a; --amber:#d1a243; --steel:#9eb1c2; --plate:#20262b; --screw:#4e585f;
+}}
+:root[data-theme=dark]{
+  --bg:#13171a; --card:#1b2126; --card2:#232a30; --ink:#e6e3d8; --mute:#a7ada1; --dim:#737a70;
+  --line:#333c42; --brand:#283239; --brand-ink:#e9e6dc; --accent:#e06a52; --good:#58b3a4;
+  --bad:#e06a6a; --amber:#d1a243; --steel:#9eb1c2; --plate:#20262b; --screw:#4e585f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--s);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+a{color:var(--accent)}
+.allt-strip{display:none}
+@media (max-width:560px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}
+@media print{.allt-strip{display:none!important}}
+.bar{position:sticky;top:0;z-index:50;background:var(--brand);color:var(--brand-ink);box-shadow:var(--shadow);
+  background-image:radial-gradient(circle at 8px 8px,rgba(255,255,255,.12) 1.2px,transparent 1.6px),radial-gradient(circle at calc(100% - 8px) 8px,rgba(255,255,255,.12) 1.2px,transparent 1.6px)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-top:11px;padding-bottom:11px}
+.bar b{font:700 17px/1.1 var(--m);letter-spacing:.02em;text-transform:uppercase}
+.bar .pill{font:600 11.5px var(--m);border:1px solid color-mix(in srgb,var(--brand-ink) 40%,transparent);border-radius:3px;padding:4px 10px;opacity:.95}
+.sp{flex:1}
+.bar a{color:var(--brand-ink);font-weight:600;font-size:14px;text-decoration:none;border-bottom:1px dotted color-mix(in srgb,var(--brand-ink) 60%,transparent)}
+.btn{font:600 14.5px var(--s);border:1.5px solid var(--accent);background:var(--card);color:var(--ink);
+  border-radius:var(--r);padding:11px 18px;cursor:pointer;min-height:42px;box-shadow:0 2px 0 color-mix(in srgb,var(--line) 70%,transparent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;border-color:color-mix(in srgb,currentColor 45%,transparent);color:inherit;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,select:focus-visible,a:focus-visible,.zone:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (max-width:560px){.hide-s{display:none}}
+.hero{padding:32px 0 8px}
+.eyebrow{font:700 12px var(--m);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(27px,4.4vw,42px)/1.1 var(--m);letter-spacing:-.015em;margin:10px 0;text-transform:uppercase}
+.sub{color:var(--mute);max-width:68ch;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.grid2{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
+.zone{padding:18px;border:1.5px dashed var(--dim);border-radius:var(--r);background:var(--card);cursor:pointer;min-height:118px}
+.zone.on{border-style:solid;border-color:var(--accent)}
+.zone h3{margin:0 0 4px;font:700 14px var(--m);letter-spacing:.04em;text-transform:uppercase}
+.zone .cols{font:12px var(--m);color:var(--mute);word-spacing:.1em}
+.zone .got{font:600 13.5px var(--m);color:var(--good);margin-top:6px}
+.dials{display:grid;gap:10px;grid-template-columns:1fr;margin:14px 0}
+@media(min-width:760px){.dials{grid-template-columns:1fr 1fr 1fr}}
+.dial{padding:12px 14px}
+.dial label{display:block;font:700 12px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.dial select{width:100%;font:600 15px var(--s);padding:9px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card2);color:var(--ink);min-height:42px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.banner{display:none;align-items:center;gap:12px;padding:16px 18px;border-radius:var(--r);margin:16px 0;border:2px solid;font:700 clamp(16px,2.6vw,23px)/1.2 var(--m);letter-spacing:.015em;text-transform:uppercase}
+.banner.red{display:flex;border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 9%,var(--card))}
+.banner.amber{display:flex;border-color:var(--amber);color:var(--amber);background:color-mix(in srgb,var(--amber) 9%,var(--card))}
+.banner.green{display:flex;border-color:var(--good);color:var(--good);background:color-mix(in srgb,var(--good) 9%,var(--card))}
+.banner.withheld{display:flex;border-color:var(--bad);color:var(--bad);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--bad) 10%,var(--card)) 0 12px,var(--card) 12px 24px)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{padding:14px 16px;min-width:0}
+@media(max-width:420px){.kpi{padding:11px 12px}.kpi .v{font-size:17px}.kpi .n{font-size:11.5px}}
+.kpi .v{font:700 clamp(21px,3vw,29px)/1.1 var(--m);font-variant-numeric:tabular-nums}
+.kpi .v.hot{color:var(--bad)} .kpi .v.ok{color:var(--good)} .kpi .v.amb{color:var(--amber)}
+.kpi .t{font:700 11.5px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.kpi .n{font-size:12.5px;color:var(--mute);margin-top:4px}
+h2{font:700 18px var(--m);letter-spacing:.04em;text-transform:uppercase;margin:26px 0 10px}
+/* ——— the breaker panel ——— */
+.panelbox{position:relative;padding:18px 14px 16px;background:
+  linear-gradient(color-mix(in srgb,var(--card2) 92%,transparent),color-mix(in srgb,var(--card2) 92%,transparent));
+  border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.panelbox::before,.panelbox::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff6,transparent 60%),var(--screw);top:7px}
+.panelbox::before{left:8px}.panelbox::after{right:8px}
+.panel{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.plate{position:relative;background:var(--plate);border:1.5px solid var(--line);border-radius:3px;
+  padding:12px 10px 10px;box-shadow:0 2px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.plate::before,.plate::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#fff7,transparent 60%),var(--screw);bottom:6px}
+.plate::before{left:6px}.plate::after{right:6px}
+.plate .top{display:flex;align-items:flex-start;gap:9px}
+.sw{flex:0 0 26px;width:26px;height:46px;border-radius:4px;background:color-mix(in srgb,var(--line) 55%,var(--card));border:1.5px solid var(--line);position:relative}
+.sw i{position:absolute;left:3px;right:3px;height:19px;border-radius:3px;background:linear-gradient(var(--steel),color-mix(in srgb,var(--steel) 70%,black));transition:top .3s}
+.sw.onpos i{top:3px}.sw.offpos i{top:21px}
+.plate.hot .sw i{background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 65%,black))}
+.plate h4{margin:0;font:700 12.5px/1.3 var(--m);letter-spacing:.02em;text-transform:uppercase;word-break:break-word}
+.plate .st{font:10.5px var(--m);color:var(--dim);margin-top:2px}
+.plate .tag{display:inline-block;font:700 10px var(--m);letter-spacing:.05em;padding:2px 6px;border:1.5px solid;border-radius:2px;margin-top:7px}
+.plate .tag.bad{color:var(--bad);border-color:var(--bad)}
+.plate .tag.amb{color:var(--amber);border-color:var(--amber)}
+.plate .tag.ok{color:var(--good);border-color:var(--good)}
+.plate .tag.mut{color:var(--mute);border-color:var(--mute)}
+.plate.hot{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 6%,var(--plate))}
+.plate.ghost{border-style:dashed;border-color:var(--bad)}
+.plate.quiet .sw i,.plate.quiet h4{opacity:.6}
+table{width:100%;border-collapse:collapse;font-size:14px}
+.tablecard{overflow-x:auto}
+th{font:700 11px var(--m);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:2px solid var(--line)}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+td.id{font:12.5px var(--m);color:var(--dim);white-space:nowrap}
+td.money{font:600 14px var(--m);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font:700 10.5px var(--m);letter-spacing:.05em;padding:2px 7px;border:1.5px solid;border-radius:2px;white-space:nowrap}
+.chip.ZOMBIE,.chip.NOT_IN_PLAN,.chip.BEFORE_START{color:var(--bad);border-color:var(--bad)}
+.chip.OVER_CAP{color:var(--amber);border-color:var(--amber)}
+.why{display:block;font-size:12.5px;color:var(--mute)}
+.lists{display:grid;gap:14px;grid-template-columns:1fr;margin:14px 0}
+@media(min-width:900px){.lists{grid-template-columns:1fr 1fr}}
+.mini{padding:14px 16px}
+.mini h3{margin:0 0 8px;font:700 13px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.mini ul{margin:0;padding:0;list-style:none;font:13px var(--m)}
+.mini li{padding:4px 0;border-bottom:1px dotted var(--line)}
+.mini .note{font:13px var(--m);color:var(--amber)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.achip{font:700 12px var(--m);padding:5px 10px;border-radius:3px;border:1.5px solid var(--good);color:var(--good)}
+.achip.bad{border-color:var(--bad);color:var(--bad)}
+#empty{padding:38px 20px;text-align:center;color:var(--mute);font-size:15.5px}
+#results{display:none}
+footer{margin:44px 0 30px;color:var(--mute);font-size:13.5px}
+@media (prefers-reduced-motion:no-preference){
+  #results.show{animation:fin .3s ease-out}
+  @keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){.sw i{transition:none}}
+@media print{.bar,.zones,.dials,.row,footer .noprint,#empty{display:none!important}body{background:#fff;color:#000}}
+</style>
+<!-- share preview (og.png) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build It With AI">
+<meta property="og:title" content="The Zombie Ad Finder — ads still spending for offers you ended">
+<meta property="og:description" content="Free offline tool: audit your ad platform&#x27;s monthly export against your own media plan — campaigns still spending after their end date, spend in no plan row, months over their caps, months that bought no lead.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/zombie-ad-finder/tool.html">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/zombie-ad-finder/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Zombie Ad Finder — free small-business tool from Build It With AI">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Zombie Ad Finder — ads still spending for offers you ended">
+<meta name="twitter:description" content="Free offline tool: audit your ad platform&#x27;s monthly export against your own media plan — campaigns still spending after their end date, spend in no plan row, months over their caps, months that bought no lead.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/zombie-ad-finder/og.png">
+</head>
+<body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">← All free tools</a>
+<header class="bar"><div class="wrap">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="1.6"/><rect x="10.1" y="6.4" width="3.8" height="7" rx="1.7"/><path d="M9 17.6h6" stroke-linecap="round"/></svg>
+  <b>The Zombie Ad Finder</b><span class="pill hide-s">runs offline · files stay on your computer</span>
+  <span class="sp"></span>
+  <a class="hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+  <button class="btn ghost" id="theme" style="padding:6px 10px;min-height:34px" aria-label="Toggle dark mode">◐</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Build It With AI · Episode 51 · free tool</div>
+    <h1>Cut the power to the ads you already ended</h1>
+    <p class="sub">Drop in your own media plan and your ad platform's monthly campaign export.
+    Every campaign-month gets held against the plan: months spent after a campaign's end date,
+    campaigns that appear in no plan row, months spent before their start, months over their own
+    cap — plus two honest side lists: months that bought no lead, and planned campaigns that went
+    quiet without anyone noticing.</p>
+  </section>
+
+  <section class="grid2 zones">
+    <div class="zone" id="zonePlan" tabindex="0" role="button" aria-label="Load plan CSV">
+      <h3>1 · Your media plan (plan.csv)</h3>
+      <div class="cols">Campaign · Starts · Ends · Monthly Cap</div>
+      <div class="cols" style="margin-top:4px;color:var(--dim)">One row per campaign you meant to run. Blank Ends = ongoing.</div>
+      <div class="got" id="gotPlan"></div>
+      <input type="file" id="filePlan" accept=".csv,text/csv" hidden>
+    </div>
+    <div class="zone" id="zoneAds" tabindex="0" role="button" aria-label="Load ads export CSV">
+      <h3>2 · The platform's monthly export (ads.csv)</h3>
+      <div class="cols">Month · Campaign · Status · Spend · Clicks · Conversions</div>
+      <div class="cols" style="margin-top:4px;color:var(--dim)">Campaign report, segmented by month, downloaded as CSV.</div>
+      <div class="got" id="gotAds"></div>
+      <input type="file" id="fileAds" accept=".csv,text/csv" hidden>
+    </div>
+  </section>
+  <div class="row">
+    <button class="btn" id="btnSample">Try the sample business</button>
+    <span style="font-size:13px;color:var(--mute)">Dovetail Garage Door Co. — fictional, every fault planted on purpose</span>
+  </div>
+
+  <section class="dials">
+    <div class="card dial"><label for="dWindow">Audit window</label>
+      <select id="dWindow"><option value="6">Last 6 months</option><option value="12" selected>Last 12 months (default)</option><option value="0">Every month in the file</option></select></div>
+    <div class="card dial"><label for="dTol">Cap tolerance</label>
+      <select id="dTol"><option value="0">$0 — the cap is the cap</option><option value="2500" selected>$25 (default)</option><option value="10000">$100</option></select></div>
+    <div class="card dial"><label for="dNoLead">Call out a no-lead month from</label>
+      <select id="dNoLead"><option value="5000">$50</option><option value="10000" selected>$100 (default)</option><option value="25000">$250</option></select></div>
+  </section>
+
+  <div class="row">
+    <button class="btn primary" id="btnRun">Check the panel</button>
+    <button class="btn" id="btnCsv" disabled>Download findings (CSV)</button>
+    <button class="btn" id="btnPrint" disabled>Print / PDF</button>
+  </div>
+
+  <div class="card" id="empty">Nothing audited yet — load your two files, or press “Try the sample business”.</div>
+
+  <section id="results">
+    <div class="banner" id="banner" role="status"></div>
+
+    <div class="kpis">
+      <div class="card kpi"><div class="t">Spend your plan never approved</div><div class="v hot" id="kLeak">—</div><div class="n" id="kLeakN"></div></div>
+      <div class="card kpi"><div class="t">Ended — still spending</div><div class="v hot" id="kZombie">—</div><div class="n" id="kZombieN"></div></div>
+      <div class="card kpi"><div class="t">Not in your plan</div><div class="v hot" id="kPlanless">—</div><div class="n" id="kPlanlessN"></div></div>
+      <div class="card kpi"><div class="t">Over their caps</div><div class="v amb" id="kCap">—</div><div class="n" id="kCapN"></div></div>
+      <div class="card kpi"><div class="t">Spend audited</div><div class="v" id="kAudited">—</div><div class="n" id="kAuditedN"></div></div>
+      <div class="card kpi"><div class="t">Cost per lead</div><div class="v" id="kCpl">—</div><div class="n" id="kCplN"></div></div>
+      <div class="card kpi"><div class="t">Months that bought no lead</div><div class="v amb" id="kNoLead">—</div><div class="n" id="kNoLeadN"></div></div>
+      <div class="card kpi"><div class="t">Planned but silent</div><div class="v" id="kSilent">—</div><div class="n" id="kSilentN"></div></div>
+    </div>
+
+    <h2>The panel — one switch per campaign</h2>
+    <div class="panelbox"><div class="panel" id="panel"></div></div>
+
+    <h2 id="findH">Findings</h2>
+    <div class="card tablecard"><table id="findTable" aria-label="Findings">
+      <thead><tr><th>Month</th><th>Campaign</th><th>Finding</th><th style="text-align:right">Dollars</th></tr></thead>
+      <tbody></tbody></table></div>
+
+    <div class="lists">
+      <div class="card mini"><h3>Months that bought no lead</h3><div class="note" id="noLeadNote" style="display:none"></div><ul id="noLeadList"></ul></div>
+      <div class="card mini"><h3>Planned but silent</h3><ul id="silentList"></ul></div>
+    </div>
+    <div class="lists">
+      <div class="card mini"><h3>Refused rows (never guessed at)</h3><ul id="refList"></ul></div>
+      <div class="card mini"><h3>Held duplicates &amp; out of window</h3><ul id="heldList"></ul></div>
+    </div>
+
+    <h2>The page audits itself, every run</h2>
+    <div class="chips" id="auditChips"></div>
+  </section>
+
+  <footer>
+    From <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a> ·
+    <a href="https://jonathangeorgegatz.github.io/tools/">all the free tools</a> ·
+    fictional sample data · reads your files and changes nothing · a flag is a question for your
+    ad account, never an accusation of a person · not financial or advertising advice
+  </footer>
+</main>
+
+<script>
+/* THE ZOMBIE AD FINDER — engine (EP51). Pure function, no DOM, no network, no clock.
+   window.ENGINE.audit(planCsv, adsCsv, dials) -> report   (see SPEC.md; all money integer cents) */
+(function (root) {
+  "use strict";
+
+  // ---------- CSV ----------
+  function parseCsv(text) {
+    var rows = [], row = [], cur = "", q = false, i = 0, c;
+    text = String(text).replace(/^﻿/, "");
+    while (i < text.length) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i += 2; continue; } q = false; i++; continue; }
+        cur += c; i++; continue;
+      }
+      if (c === '"') { q = true; i++; continue; }
+      if (c === ",") { row.push(cur); cur = ""; i++; continue; }
+      if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cur); rows.push(row); row = []; cur = ""; i++; continue;
+      }
+      cur += c; i++;
+    }
+    row.push(cur); rows.push(row);
+    return rows;
+  }
+  function key(name) { return name.trim().toLowerCase().replace(/\s+/g, " "); }
+  function isDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1) return false;
+    var dim = [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return d <= dim[mo - 1];
+  }
+  function monthIdx(ym) { var m = /^(\d{4})-(\d{2})$/.exec(ym); return +m[1] * 12 + (+m[2] - 1); }
+  function idxMonth(i) { var y = Math.floor(i / 12), m = i % 12 + 1; return y + "-" + (m < 10 ? "0" : "") + m; }
+  function isMonth(s) { var m = /^(\d{4})-(\d{2})$/.exec(s); return !!m && +m[2] >= 1 && +m[2] <= 12; }
+  function dateMonthIdx(d) { return +d.slice(0, 4) * 12 + (+d.slice(5, 7) - 1); }
+  var MONEY = /^\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/;
+  function moneyCents(s) {
+    s = s.trim(); if (!MONEY.test(s)) return null;
+    var t = s.replace(/[$,]/g, "").split(".");
+    return (+t[0]) * 100 + (t[1] ? +((t[1] + "00").slice(0, 2)) : 0);
+  }
+  var NUMC = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/;
+  function hundredths(s) {
+    s = s.trim(); if (!NUMC.test(s)) return null;
+    var t = s.replace(/,/g, "").split(".");
+    return (+t[0]) * 100 + (t[1] ? +((t[1] + "00").slice(0, 2)) : 0);
+  }
+  var INTC = /^(?:\d{1,3}(?:,\d{3})+|\d+)$/;
+  function intVal(s) { s = s.trim(); return INTC.test(s) ? +s.replace(/,/g, "") : null; }
+  function dollars(c) {
+    var s = Math.floor(c / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return s + "." + (c % 100 < 10 ? "0" : "") + (c % 100);
+  }
+  function halfUpDiv(a, b) { return Math.floor((2 * a + b) / (2 * b)); }
+
+  // ---------- file readers ----------
+  function readFile(text, file, expect, mapRow) {
+    var rows = parseCsv(text), out = { kept: [], held: [], refused: [], dataRows: 0, headerOk: false };
+    var hi = -1, header = null;
+    for (var r = 0; r < rows.length; r++) {
+      if (rows[r].length === 1 && rows[r][0].trim() === "") continue;
+      hi = r; header = rows[r].map(function (h) { return h.trim().toLowerCase(); }); break;
+    }
+    var want = expect.map(function (h) { return h.toLowerCase(); });
+    var pos = {};
+    var ok = !!header && header.length === want.length;
+    if (ok) for (var w = 0; w < want.length; w++) {
+      var p = header.indexOf(want[w]);
+      if (p < 0) { ok = false; break; }
+      pos[want[w]] = p;
+    }
+    if (!ok) {
+      out.refused.push({ file: file, line: 1, why: "header mismatch — expected: " + expect.join(", ") });
+      return out;
+    }
+    out.headerOk = true;
+    for (var r2 = hi + 1; r2 < rows.length; r2++) {
+      var raw = rows[r2];
+      if (raw.length === 1 && raw[0].trim() === "") continue;
+      out.dataRows++;
+      var line = r2 + 1;
+      if (raw.length !== want.length) { out.refused.push({ file: file, line: line, why: "row has " + raw.length + " fields, header has " + want.length }); continue; }
+      var get = function (name) { return raw[pos[name]]; };
+      var res = mapRow(get, line);
+      if (res.why) out.refused.push({ file: file, line: line, why: res.why });
+      else out.kept.push(res.row);
+    }
+    return out;
+  }
+
+  function readPlan(text) {
+    return readFile(text, "plan", ["Campaign", "Starts", "Ends", "Monthly Cap"], function (get, line) {
+      var name = get("campaign").trim();
+      if (!name) return { why: "empty campaign name" };
+      var st = get("starts").trim();
+      if (!isDate(st)) return { why: "Starts is not a real YYYY-MM-DD date: “" + get("starts").trim() + "”" };
+      var en = get("ends").trim();
+      if (en !== "" && !isDate(en)) return { why: "Ends is not a real YYYY-MM-DD date: “" + en + "”" };
+      if (en !== "" && en < st) return { why: "ends before it starts (" + en + " < " + st + ")" };
+      var cap = moneyCents(get("monthly cap"));
+      if (cap === null || cap <= 0) return { why: "Monthly Cap is not a positive dollar amount: “" + get("monthly cap").trim() + "”" };
+      return { row: { name: name, key: key(name), starts: st, ends: en, cap: cap, line: line } };
+    });
+  }
+
+  function readAds(text) {
+    return readFile(text, "ads", ["Month", "Campaign", "Status", "Spend", "Clicks", "Conversions"], function (get, line) {
+      var mo = get("month").trim();
+      if (!isMonth(mo)) return { why: "Month is not YYYY-MM: “" + mo + "”" };
+      var name = get("campaign").trim();
+      if (!name) return { why: "empty campaign name" };
+      var stRaw = get("status").trim(), st = stRaw.toLowerCase();
+      if (st !== "enabled" && st !== "paused" && st !== "removed") return { why: "Status is not Enabled / Paused / Removed: “" + stRaw + "”" };
+      var sp = moneyCents(get("spend"));
+      if (sp === null) return { why: "Spend is not a dollar amount: “" + get("spend").trim() + "”" };
+      var cl = intVal(get("clicks"));
+      if (cl === null) return { why: "Clicks is not a whole number: “" + get("clicks").trim() + "”" };
+      var cv = hundredths(get("conversions"));
+      if (cv === null) return { why: "Conversions is not a number: “" + get("conversions").trim() + "”" };
+      return { row: { month: mo, name: name, key: key(name), status: st, spend: sp, clicks: cl, conv: cv, line: line } };
+    });
+  }
+
+  // ---------- dedup ----------
+  function dedupPlan(kept, held) {
+    var by = {};
+    kept.forEach(function (r) { (by[r.key] = by[r.key] || []).push(r); });
+    var out = [];
+    Object.keys(by).forEach(function (k) {
+      var g = by[k].slice().sort(function (a, b) {
+        return a.starts < b.starts ? -1 : a.starts > b.starts ? 1 :
+          a.cap - b.cap || (a.ends < b.ends ? -1 : a.ends > b.ends ? 1 :
+          a.name < b.name ? -1 : a.name > b.name ? 1 : a.line - b.line);
+      });
+      out.push(g[0]);
+      g.slice(1).forEach(function (r) { held.push({ file: "plan", line: r.line, why: "duplicate campaign “" + r.name + "” — the earlier-sorting row is kept" }); });
+    });
+    return out;
+  }
+  function dedupAds(kept, held) {
+    var by = {};
+    kept.forEach(function (r) { var k = r.month + "\u0000" + r.key; (by[k] = by[k] || []).push(r); });
+    var out = [];
+    Object.keys(by).forEach(function (k) {
+      var g = by[k].slice().sort(function (a, b) {
+        return a.spend - b.spend || a.clicks - b.clicks || a.conv - b.conv ||
+          (a.status < b.status ? -1 : a.status > b.status ? 1 :
+           a.name < b.name ? -1 : a.name > b.name ? 1 : a.line - b.line);
+      });
+      out.push(g[0]);
+      g.slice(1).forEach(function (r) { held.push({ file: "ads", line: r.line, why: "duplicate row for " + r.month + " “" + r.name + "” — the earlier-sorting row is kept" }); });
+    });
+    return out;
+  }
+
+  // ---------- core (runs twice: once as-is, once shuffled, must agree) ----------
+  function core(planKept, adsKept, dials) {
+    var held = [], plan = dedupPlan(planKept, held), ads = dedupAds(adsKept, held);
+    var planBy = {};
+    plan.forEach(function (p) { planBy[p.key] = p; });
+    ads.sort(function (a, b) {
+      return a.month < b.month ? -1 : a.month > b.month ? 1 :
+        a.key < b.key ? -1 : a.key > b.key ? 1 : a.spend - b.spend;
+    });
+    var newest = null, oldest = null;
+    ads.forEach(function (r) {
+      if (newest === null || r.month > newest) newest = r.month;
+      if (oldest === null || r.month < oldest) oldest = r.month;
+    });
+    var winStart = null, span = 0;
+    if (newest !== null) {
+      winStart = dials.windowMonths === 0 ? oldest : idxMonth(monthIdx(newest) - (dials.windowMonths - 1));
+      span = monthIdx(newest) - monthIdx(winStart) + 1;
+    }
+    var inWin = [], outN = 0, outC = 0;
+    ads.forEach(function (r) {
+      if (newest !== null && r.month >= winStart) inWin.push(r);
+      else { outN++; outC += r.spend; }
+    });
+
+    var audited = 0, clean = 0, findings = [], buckets = {
+      notInPlan: { n: 0, cents: 0 }, zombie: { n: 0, cents: 0 },
+      beforeStart: { n: 0, cents: 0 }, overCap: { n: 0, cents: 0 }
+    };
+    var convTotal = 0, ladder = 0;
+    inWin.forEach(function (r) {
+      audited += r.spend; convTotal += r.conv; ladder++;
+      var p = planBy[r.key], f = null;
+      if (!p) { if (r.spend > 0) f = { flag: "NOT_IN_PLAN", cents: r.spend, why: "appears in no plan row" }; }
+      else if (p.ends !== "" && monthIdx(r.month) > dateMonthIdx(p.ends)) {
+        if (r.spend > 0) f = { flag: "ZOMBIE", cents: r.spend, why: "the plan ended this campaign on " + p.ends };
+      } else if (monthIdx(r.month) < dateMonthIdx(p.starts)) {
+        if (r.spend > 0) f = { flag: "BEFORE_START", cents: r.spend, why: "the plan starts this campaign on " + p.starts };
+      } else if (r.spend > p.cap + dials.tolCents) {
+        f = { flag: "OVER_CAP", cents: r.spend - p.cap, why: "$" + dollars(r.spend) + " against a $" + dollars(p.cap) + " cap" };
+      }
+      if (f) {
+        findings.push({ month: r.month, campaign: r.name, flag: f.flag, cents: f.cents, why: f.why });
+        var b = f.flag === "NOT_IN_PLAN" ? "notInPlan" : f.flag === "ZOMBIE" ? "zombie" : f.flag === "BEFORE_START" ? "beforeStart" : "overCap";
+        buckets[b].n++; buckets[b].cents += f.cents;
+        clean += f.flag === "OVER_CAP" ? planBy[r.key].cap : 0;
+      } else clean += r.spend;
+    });
+    var leak = buckets.notInPlan.cents + buckets.zombie.cents + buckets.beforeStart.cents + buckets.overCap.cents;
+
+    var noLead = { suppressed: false, note: "", rows: [], cents: 0, n: 0 };
+    if (newest !== null && convTotal === 0 && inWin.length > 0) {
+      noLead.suppressed = true;
+      noLead.note = "conversion tracking looks broken — no month recorded a single conversion";
+    } else {
+      inWin.forEach(function (r) {
+        if (r.conv === 0 && r.spend >= dials.noLeadCents) { noLead.rows.push({ month: r.month, campaign: r.name, cents: r.spend }); noLead.cents += r.spend; noLead.n++; }
+      });
+    }
+
+    var silent = [];
+    if (newest !== null) {
+      var adsByKM = {};
+      inWin.forEach(function (r) { adsByKM[r.key + "\u0000" + r.month] = r; });
+      plan.slice().sort(function (a, b) { return a.key < b.key ? -1 : 1; }).forEach(function (p) {
+        var lo = Math.max(monthIdx(winStart), dateMonthIdx(p.starts));
+        var hi = Math.min(monthIdx(newest), p.ends === "" ? monthIdx(newest) : dateMonthIdx(p.ends));
+        var months = [];
+        for (var m = lo; m <= hi; m++) {
+          var r = adsByKM[p.key + "\u0000" + idxMonth(m)];
+          if (!r || r.spend === 0) months.push(idxMonth(m));
+        }
+        if (months.length) silent.push({ campaign: p.name, months: months, n: months.length });
+      });
+    }
+
+    return {
+      held: held, ads: ads, inWin: inWin, newest: newest, winStart: winStart, span: span,
+      outN: outN, outC: outC, audited: audited, clean: clean, leak: leak, buckets: buckets,
+      findings: findings, convTotal: convTotal, noLead: noLead, silent: silent, ladder: ladder
+    };
+  }
+
+  function shuffled(arr) { // deterministic LCG permutation
+    var a = arr.slice(), s = 48271;
+    for (var i = a.length - 1; i > 0; i--) {
+      s = (s * 48271) % 2147483647;
+      var j = s % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function stripVolatile(c) {
+    return JSON.stringify({
+      a: c.audited, l: c.leak, cl: c.clean, b: c.buckets, f: c.findings,
+      nl: c.noLead, s: c.silent, n: c.newest, w: c.winStart, o: [c.outN, c.outC],
+      h: c.held.slice().sort(function (x, y) { return x.file < y.file ? -1 : x.file > y.file ? 1 : x.line - y.line; })
+    });
+  }
+
+  function audit(planCsv, adsCsv, dials) {
+    dials = {
+      windowMonths: dials && dials.windowMonths !== undefined ? +dials.windowMonths : 12,
+      tolCents: dials && dials.tolCents !== undefined ? +dials.tolCents : 2500,
+      noLeadCents: dials && dials.noLeadCents !== undefined ? +dials.noLeadCents : 10000
+    };
+    var P = readPlan(planCsv), A = readAds(adsCsv);
+    var c = core(P.kept, A.kept, dials);
+    var refused = P.refused.concat(A.refused).sort(function (x, y) { return x.file < y.file ? -1 : x.file > y.file ? 1 : x.line - y.line; });
+    var held = c.held.slice().sort(function (x, y) { return x.file < y.file ? -1 : x.file > y.file ? 1 : x.line - y.line; });
+
+    // ---- self-audit ----
+    var checks = [];
+    var pRows = P.dataRows || 0, aRows = A.dataRows || 0;
+    var pRef = P.refused.length, aRef = A.refused.length;
+    var refOk = P.headerOk && A.headerOk &&
+      (pRows === 0 ? pRef === 0 : pRef * 10 <= pRows) &&
+      (aRows === 0 ? aRef === 0 : aRef * 10 <= aRows);
+    checks.push({ name: "refusals under 10% per file", pass: refOk, detail: "plan " + pRef + "/" + pRows + " · ads " + aRef + "/" + aRows + (P.headerOk && A.headerOk ? "" : " · header mismatch") });
+    var consOk = c.clean + c.leak === c.audited;
+    checks.push({ name: "clean + leak = audited, to the cent", pass: consOk, detail: "$" + dollars(c.clean) + " + $" + dollars(c.leak) + " = $" + dollars(c.audited) });
+    var readd = c.buckets.notInPlan.cents + c.buckets.zombie.cents + c.buckets.beforeStart.cents + c.buckets.overCap.cents;
+    var readdOk = readd === c.leak;
+    checks.push({ name: "findings re-add to the leak", pass: readdOk, detail: "$" + dollars(readd) + " = $" + dollars(c.leak) });
+    var c2 = core(shuffled(P.kept), shuffled(A.kept), dials);
+    var shufOk = stripVolatile(c) === stripVolatile(c2);
+    checks.push({ name: "same answer with the rows shuffled", pass: shufOk, detail: shufOk ? "identical report" : "the report changed with row order" });
+    var ladderOk = c.ladder === c.inWin.length;
+    checks.push({ name: "every audited month judged exactly once", pass: ladderOk, detail: c.ladder + " of " + c.inWin.length + " rows" });
+    var pass = checks.every(function (ch) { return ch.pass; });
+
+    var withheld = !pass;
+    var leakPct = c.audited > 0 ? halfUpDiv(c.leak * 1000, c.audited) : null;
+    var cpl = c.convTotal > 0 ? halfUpDiv(c.audited * 100, c.convTotal) : null;
+    var verdict = withheld ? "WITHHELD" : c.leak === 0 ? "GREEN" : (leakPct !== null && leakPct > 100) ? "RED" : "AMBER";
+
+    return {
+      dials: dials,
+      months: { newest: c.newest, start: c.winStart, span: c.span },
+      audited: c.audited,
+      leak: withheld ? null : c.leak,
+      clean: withheld ? null : c.clean,
+      cpl: withheld ? null : cpl,
+      leakPct: withheld ? null : leakPct,
+      buckets: withheld ? { notInPlan: { n: 0, cents: 0 }, zombie: { n: 0, cents: 0 }, beforeStart: { n: 0, cents: 0 }, overCap: { n: 0, cents: 0 } } : c.buckets,
+      findings: withheld ? [] : c.findings,
+      noLead: withheld ? { suppressed: false, note: "", rows: [], cents: 0, n: 0 } : c.noLead,
+      silent: withheld ? [] : c.silent,
+      held: held, refused: refused,
+      outOfWindow: { n: c.outN, cents: c.outC },
+      verdict: verdict,
+      selfAudit: { pass: pass, checks: checks }
+    };
+  }
+
+  var ENGINE = { audit: audit, _dollars: dollars };
+  if (typeof module !== "undefined" && module.exports) module.exports = ENGINE;
+  else root.ENGINE = ENGINE;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+var SAMPLE = {
+  plan: "Campaign,Starts,Ends,Monthly Cap\nGarage Door Repair \u2014 Emergency,2025-01-01,,$600\nNew Door Installation,2025-01-01,,500\nSpring Tune-Up $49 Special,2025-02-10,2026-03-31,250\nDovetail \u2014 Brand,2025-01-01,,120\nOpener Repair \u2014 Winter,2025-11-01,2026-02-28,300\nCommercial Doors \u2014 Quote,2025-06-01,,350\nInsulated Door Promo,2026-01-01,,300\nSpring Clearance \u2014 Doors,2025-04-01,2025-06-30,300\nBroken Spring \u2014 Same Day,2025-01-01,,400\nWinter Weatherstrip Special,2026-12-01,,200\nDovetail \u2014 Brand,2025-01-01,,175\nYard Signs Trial,2025-05-01,,call Dan\n",
+  ads: "Month,Campaign,Status,Spend,Clicks,Conversions\n2025-01,Broken Spring \u2014 Same Day,Enabled,365.60,61,7\n2025-02,Broken Spring \u2014 Same Day,Enabled,383.46,72,5\n2025-03,Broken Spring \u2014 Same Day,Enabled,326.56,55,7\n2025-04,Broken Spring \u2014 Same Day,Enabled,348.92,68,8\n2025-05,Broken Spring \u2014 Same Day,Enabled,323.13,68,8\n2025-06,Broken Spring \u2014 Same Day,Enabled,343.61,55,6\n2025-07,Broken Spring \u2014 Same Day,Enabled,340.25,70,6\n2025-08,Broken Spring \u2014 Same Day,Enabled,321.38,60,7\n2025-09,Broken Spring \u2014 Same Day,Enabled,300.91,59,7\n2025-10,Broken Spring \u2014 Same Day,Enabled,328.59,73,7\n2025-11,Broken Spring \u2014 Same Day,Enabled,331.95,56,7\n2025-12,Broken Spring \u2014 Same Day,Enabled,374.49,63,6\n2026-01,Broken Spring \u2014 Same Day,Enabled,337.86,60,6\n2026-02,Broken Spring \u2014 Same Day,Enabled,388.35,68,7\n2026-03,Broken Spring \u2014 Same Day,Enabled,348.45,61,5\n2026-04,Broken Spring \u2014 Same Day,Enabled,353.56,65,8\n2026-05,Broken Spring \u2014 Same Day,Enabled,319.82,55,7\n2026-06,Broken Spring \u2014 Same Day,Enabled,318.70,69,5\n2026-07,Broken Spring \u2014 Same Day,Enabled,330.92,50,6\n2026-08,Broken Spring \u2014 Same Day,Enabled,325.11,71,6\n2026-09,Broken Spring \u2014 Same Day,Enabled,363.40,53,7\n2026-10,Broken Spring \u2014 Same Day,Enabled,377.32,50,5\n2026-11,Broken Spring \u2014 Same Day,Enabled,304.22,66,6\n2025-06,Commercial Doors \u2014 Quote,Enabled,309.13,30,1\n2025-07,Commercial Doors \u2014 Quote,Enabled,202.32,31,1\n2025-08,Commercial Doors \u2014 Quote,Enabled,236.09,37,2\n2025-09,Commercial Doors \u2014 Quote,Enabled,316.27,35,2\n2025-10,Commercial Doors \u2014 Quote,Enabled,184.45,27,2\n2025-11,Commercial Doors \u2014 Quote,Enabled,284.32,38,2.5\n2025-12,Commercial Doors \u2014 Quote,Enabled,279.52,31,1\n2026-01,Commercial Doors \u2014 Quote,Enabled,197.54,36,1\n2026-02,Commercial Doors \u2014 Quote,Enabled,220.37,34,1.5\n2026-03,Commercial Doors \u2014 Quote,Enabled,229.95,38,2.5\n2026-04,Commercial Doors \u2014 Quote,Enabled,185.05,39,2\n2026-05,Commercial Doors \u2014 Quote,Enabled,254.59,33,2\n2026-06,Commercial Doors \u2014 Quote,Enabled,301.08,38,2.5\n2026-07,Commercial Doors \u2014 Quote,Enabled,287.30,33,0\n2026-08,Commercial Doors \u2014 Quote,Enabled,310.95,36,0\n2026-09,Commercial Doors \u2014 Quote,Enabled,72.15,9,0\n2026-10,Commercial Doors \u2014 Quote,Enabled,195.00,22,0\n2026-11,Commercial Doors \u2014 Quote,Enabled,260.40,30,0\n2025-01,Dovetail \u2014 Brand,Enabled,112.36,167,7\n2025-02,Dovetail \u2014 Brand,Enabled,103.75,159,6\n2025-03,Dovetail \u2014 Brand,Enabled,93.46,192,7\n2025-04,Dovetail \u2014 Brand,Enabled,107.95,197,6\n2025-05,Dovetail \u2014 Brand,Enabled,92.95,176,8\n2025-06,Dovetail \u2014 Brand,Enabled,106.99,205,7\n2025-07,Dovetail \u2014 Brand,Enabled,99.82,197,7\n2025-08,Dovetail \u2014 Brand,Enabled,103.68,194,6\n2025-09,Dovetail \u2014 Brand,Enabled,110.56,195,7\n2025-10,Dovetail \u2014 Brand,Enabled,114.38,207,7\n2025-11,Dovetail \u2014 Brand,Enabled,113.81,173,8\n2025-12,Dovetail \u2014 Brand,Enabled,115.54,181,8\n2026-01,Dovetail \u2014 Brand,Enabled,103.24,192,9\n2026-02,Dovetail \u2014 Brand,Enabled,90.07,198,9\n2026-03,Dovetail \u2014 Brand,Enabled,89.75,199,9\n2026-04,Dovetail \u2014 Brand,Enabled,112.54,178,7\n2026-05,Dovetail \u2014 Brand,Enabled,106.09,150,6\n2026-06,Dovetail \u2014 Brand,Enabled,115.03,206,6\n2026-07,Dovetail \u2014 Brand,Enabled,117.62,162,6\n2026-08,Dovetail \u2014 Brand,Enabled,106.15,194,7\n2026-09,Dovetail \u2014 Brand,Enabled,100.60,185,8\n2026-10,Dovetail \u2014 Brand,Enabled,108.43,157,7\n2026-11,Dovetail \u2014 Brand,Enabled,99.84,165,7\n2025-01,Garage Door Repair \u2014 Emergency,Enabled,531.54,98,9\n2025-02,Garage Door Repair \u2014 Emergency,Enabled,483.62,125,12\n2025-03,Garage Door Repair \u2014 Emergency,Enabled,556.77,106,10\n2025-04,Garage Door Repair \u2014 Emergency,Enabled,482.76,109,13\n2025-05,Garage Door Repair \u2014 Emergency,Enabled,512.87,108,11\n2025-06,Garage Door Repair \u2014 Emergency,Enabled,535.36,115,10\n2025-07,Garage Door Repair \u2014 Emergency,Enabled,563.55,116,11\n2025-08,Garage Door Repair \u2014 Emergency,Enabled,557.63,119,14\n2025-09,Garage Door Repair \u2014 Emergency,Enabled,557.32,114,10\n2025-10,Garage Door Repair \u2014 Emergency,Enabled,508.94,110,14\n2025-11,Garage Door Repair \u2014 Emergency,Enabled,516.12,126,14\n2025-12,Garage Door Repair \u2014 Emergency,Enabled,618.12,97,12\n2026-01,Garage Door Repair \u2014 Emergency,Enabled,502.67,115,10\n2026-02,Garage Door Repair \u2014 Emergency,Enabled,498.15,102,12\n2026-03,Garage Door Repair \u2014 Emergency,Enabled,501.68,134,12\n2026-04,Garage Door Repair \u2014 Emergency,Enabled,558.69,134,11\n2026-05,Garage Door Repair \u2014 Emergency,Enabled,557.32,101,12\n2026-05,Garage Door Repair \u2014 Emergency,Enabled,555.66,118,11\n2026-06,Garage Door Repair \u2014 Emergency,Enabled,555.84,102,12\n2026-07,Garage Door Repair \u2014 Emergency,Enabled,539.53,130,11\n2026-08,Garage Door Repair \u2014 Emergency,Enabled,480.23,120,12\n2026-09,Garage Door Repair \u2014 Emergency,Enabled,530.65,99,11\n2026-10,Garage Door Repair \u2014 Emergency,Enabled,521.07,124,10\n2026-11,Garage Door Repair \u2014 Emergency,Enabled,737.42,121,10\n7/2026,Garage Door Repair \u2014 Emergency,Enabled,512.40,101,11\n2026-01,Insulated Door Promo,Enabled,268.20,48,4\n2026-02,Insulated Door Promo,Enabled,241.58,45,2\n2026-03,Insulated Door Promo,Enabled,259.82,40,2\n2026-04,Insulated Door Promo,Enabled,227.68,56,2\n2026-05,Insulated Door Promo,Enabled,221.04,51,3\n2026-06,Insulated Door Promo,Enabled,238.69,50,2\n2026-07,Insulated Door Promo,Enabled,208.88,55,3\n2026-08,Insulated Door Promo,Enabled,241.13,43,4\n2025-01,New Door Installation,Enabled,484.30,69,5\n2025-02,New Door Installation,Enabled,430.80,73,7\n2025-03,New Door Installation,Enabled,404.78,77,5\n2025-04,New Door Installation,Enabled,442.16,83,7\n2025-05,New Door Installation,Enabled,403.98,85,8\n2025-06,New Door Installation,Enabled,431.85,61,7\n2025-07,New Door Installation,Enabled,468.72,80,8\n2025-08,New Door Installation,Enabled,442.62,71,7\n2025-09,New Door Installation,Enabled,481.80,75,7\n2025-10,New Door Installation,Enabled,477.78,63,5\n2025-11,New Door Installation,Enabled,449.64,61,7\n2025-12,New Door Installation,Enabled,432.99,65,6\n2026-01,New Door Installation,Enabled,447.30,71,8\n2026-02,New Door Installation,Enabled,418.33,86,8\n2026-03,New Door Installation,Enabled,447.11,61,5\n2026-03,New Door Installation,Enabled,\u2014,77,6\n2026-04,New Door Installation,Enabled,427.79,75,5\n2026-05,New Door Installation,Enabled,461.42,77,6\n2026-06,New Door Installation,Enabled,408.79,61,7\n2026-07,New Door Installation,Enabled,444.63,89,6\n2026-08,New Door Installation,Enabled,438.98,64,6\n2026-09,New Door Installation,Enabled,481.74,74,6\n2026-10,New Door Installation,Enabled,558.90,76,7\n2026-11,New Door Installation,Enabled,419.27,80,6\n2025-10,Opener Repair \u2014 Winter,Enabled,96.40,41,0\n2025-11,Opener Repair \u2014 Winter,Enabled,275.07,58,4\n2025-12,Opener Repair \u2014 Winter,Enabled,266.61,62,4\n2026-01,Opener Repair \u2014 Winter,Enabled,291.38,70,4\n2026-02,Opener Repair \u2014 Winter,Paused,233.17,48,3\n2026-06,Smart Opener Upgrade,Enabled,121.32,29,1\n2026-07,Smart Opener Upgrade,Enabled,110.87,39,0\n2026-08,Smart Opener Upgrade,Enabled,132.40,28,2\n2026-09,Smart Opener Upgrade,Enabled,126.59,32,0\n2026-10,Smart Opener Upgrade,Enabled,129.91,30,1\n2026-11,Smart Opener Upgrade,Enabled,118.04,36,0.5\n2025-04,Spring Clearance \u2014 Doors,Enabled,281.32,60,4\n2025-05,Spring Clearance \u2014 Doors,Enabled,255.06,48,2\n2025-06,Spring Clearance \u2014 Doors,Enabled,245.46,60,2\n2025-02,Spring Tune-Up  $49 Special,Enabled,185.80,84,6\n2025-03,Spring Tune-Up  $49 Special,Enabled,209.94,92,4\n2025-04,Spring Tune-Up  $49 Special,Enabled,217.90,78,5\n2025-05,Spring Tune-Up  $49 Special,Enabled,237.53,93,4\n2025-06,Spring Tune-Up  $49 Special,Enabled,207.61,75,7\n2025-07,Spring Tune-Up  $49 Special,Enabled,169.31,74,5\n2025-08,Spring Tune-Up  $49 Special,Enabled,213.66,84,6\n2025-09,Spring Tune-Up  $49 Special,Enabled,160.01,74,4\n2025-10,Spring Tune-Up  $49 Special,Enabled,204.58,99,4\n2025-11,Spring Tune-Up  $49 Special,Enabled,231.65,88,5\n2025-12,Spring Tune-Up  $49 Special,Enabled,230.54,103,4\n2026-01,Spring Tune-Up  $49 Special,Enabled,150.72,91,5\n2026-02,Spring Tune-Up  $49 Special,Enabled,198.61,82,5\n2026-03,Spring Tune-Up  $49 Special,Enabled,197.18,84,5\n2026-04,Spring Tune-Up  $49 Special,Enabled,220.04,82,5\n2026-05,Spring Tune-Up  $49 Special,Enabled,205.31,99,4\n2026-06,Spring Tune-Up  $49 Special,Enabled,230.41,98,6\n2026-07,Spring Tune-Up  $49 Special,Enabled,212.09,93,3\n2026-08,Spring Tune-Up  $49 Special,Enabled,214.65,105,4\n2026-09,Spring Tune-Up  $49 Special,Enabled,236.86,96,3\n2026-10,Spring Tune-Up  $49 Special,Enabled,238.57,90,4\n2026-11,Spring Tune-Up  $49 Special,Enabled,238.92,109,2\n2026-11,Winter Weatherstrip Special,Enabled,84.73,37,0\n"
+};
+</script>
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  var state = { plan: null, ads: null, planName: "", adsName: "", report: null };
+
+  // theme
+  var TH = $("theme");
+  TH.onclick = function () {
+    var cur = document.documentElement.getAttribute("data-theme");
+    var dark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  };
+
+  function wire(zoneId, fileId, gotId, slot) {
+    var z = $(zoneId), f = $(fileId);
+    function take(file) {
+      var r = new FileReader();
+      r.onload = function () {
+        state[slot] = String(r.result);
+        state[slot + "Name"] = file.name;
+        $(gotId).textContent = "✓ " + file.name + " · " + (String(r.result).trim().split(/\r?\n/).length - 1) + " rows";
+        z.classList.add("on");
+      };
+      r.readAsText(file);
+    }
+    z.addEventListener("click", function () { f.click(); });
+    z.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f.click(); } });
+    f.addEventListener("change", function () { if (f.files[0]) take(f.files[0]); });
+    z.addEventListener("dragover", function (e) { e.preventDefault(); });
+    z.addEventListener("drop", function (e) { e.preventDefault(); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
+  }
+  wire("zonePlan", "filePlan", "gotPlan", "plan");
+  wire("zoneAds", "fileAds", "gotAds", "ads");
+
+  $("btnSample").onclick = function () {
+    state.plan = SAMPLE.plan; state.ads = SAMPLE.ads;
+    state.planName = "dovetail-plan.csv"; state.adsName = "dovetail-ads.csv";
+    $("gotPlan").textContent = "✓ dovetail-plan.csv · " + (SAMPLE.plan.trim().split(/\r?\n/).length - 1) + " rows";
+    $("gotAds").textContent = "✓ dovetail-ads.csv · " + (SAMPLE.ads.trim().split(/\r?\n/).length - 1) + " rows";
+    $("zonePlan").classList.add("on"); $("zoneAds").classList.add("on");
+    run();
+  };
+
+  function dollars(c) { return ENGINE._dollars(c); }
+  function pct(t) { return (t / 10).toFixed(1) + "%"; }
+  function monthName(ym) {
+    var M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return M[+ym.slice(5, 7) - 1] + " " + ym.slice(0, 4);
+  }
+  var FLAG = { ZOMBIE: "ENDED — STILL SPENDING", NOT_IN_PLAN: "NOT IN YOUR PLAN", BEFORE_START: "BEFORE ITS START", OVER_CAP: "OVER ITS CAP" };
+
+  function run() {
+    if (!state.plan || !state.ads) { alert("Load both files first (or try the sample business)."); return; }
+    var dials = { windowMonths: +$("dWindow").value, tolCents: +$("dTol").value, noLeadCents: +$("dNoLead").value };
+    var r = ENGINE.audit(state.plan, state.ads, dials);
+    state.report = r;
+    render(r);
+  }
+  $("btnRun").onclick = run;
+  ["dWindow", "dTol", "dNoLead"].forEach(function (d) { $(d).addEventListener("change", function () { if (state.report) run(); }); });
+
+  function render(r) {
+    $("empty").style.display = "none";
+    var res = $("results"); res.style.display = "block"; res.classList.remove("show"); void res.offsetWidth; res.classList.add("show");
+    $("btnCsv").disabled = $("btnPrint").disabled = r.verdict === "WITHHELD";
+
+    var B = $("banner"); B.className = "banner";
+    if (r.verdict === "WITHHELD") { B.classList.add("withheld"); B.textContent = "DO NOT TRUST THIS AUDIT — a self-check failed; every finding is withheld."; }
+    else if (r.verdict === "RED") { B.classList.add("red"); B.textContent = "DO NOT BUY ANOTHER MONTH — " + pct(r.leakPct) + " of this spend ran where your plan says it shouldn't."; }
+    else if (r.verdict === "AMBER") { B.classList.add("amber"); B.textContent = "Worth a look — " + pct(r.leakPct) + " of audited spend ($" + dollars(r.leak) + ") ran outside the plan."; }
+    else { B.classList.add("green"); B.textContent = "Every audited month matches your plan."; }
+
+    var wh = r.verdict === "WITHHELD";
+    $("kLeak").textContent = wh ? "—" : "$" + dollars(r.leak);
+    $("kLeakN").textContent = wh ? "withheld" : (r.leakPct === null ? "" : pct(r.leakPct) + " of audited spend");
+    $("kZombie").textContent = wh ? "—" : "$" + dollars(r.buckets.zombie.cents);
+    $("kZombieN").textContent = wh ? "withheld" : r.buckets.zombie.n + " month" + (r.buckets.zombie.n === 1 ? "" : "s") + " after an end date";
+    $("kPlanless").textContent = wh ? "—" : "$" + dollars(r.buckets.notInPlan.cents);
+    $("kPlanlessN").textContent = wh ? "withheld" : r.buckets.notInPlan.n + " month" + (r.buckets.notInPlan.n === 1 ? "" : "s") + " with no plan row" + (r.buckets.beforeStart.n ? " · +" + r.buckets.beforeStart.n + " before start ($" + dollars(r.buckets.beforeStart.cents) + ")" : "");
+    $("kCap").textContent = wh ? "—" : "$" + dollars(r.buckets.overCap.cents);
+    $("kCapN").textContent = wh ? "withheld" : r.buckets.overCap.n + " month" + (r.buckets.overCap.n === 1 ? "" : "s") + " past cap + tolerance";
+    $("kAudited").textContent = "$" + dollars(r.audited);
+    $("kAuditedN").textContent = r.months.newest ? r.months.span + " months · " + monthName(r.months.start) + " – " + monthName(r.months.newest) : "no months read";
+    $("kCpl").textContent = wh || r.cpl === null ? "—" : "$" + dollars(r.cpl);
+    $("kCplN").textContent = wh ? "withheld" : (r.cpl === null ? "no conversions recorded" : "audited spend ÷ conversions");
+    $("kNoLead").textContent = wh ? "—" : "$" + dollars(r.noLead.cents);
+    $("kNoLeadN").textContent = wh ? "withheld" : (r.noLead.suppressed ? "list suppressed — see below" : r.noLead.n + " month" + (r.noLead.n === 1 ? "" : "s") + " with spend and zero conversions");
+    var silN = 0; r.silent.forEach(function (s) { silN += s.n; });
+    $("kSilent").textContent = wh ? "—" : String(silN);
+    $("kSilentN").textContent = wh ? "withheld" : (silN ? "planned months with no spend at all" : "every planned month ran");
+
+    // the panel
+    var plates = [];
+    if (!wh) {
+      var byC = {};
+      r.findings.forEach(function (f) {
+        var k = f.campaign; byC[k] = byC[k] || { tags: {}, cents: 0 };
+        byC[k].tags[f.flag] = (byC[k].tags[f.flag] || 0) + 1; byC[k].cents += f.cents;
+      });
+      var silBy = {}; r.silent.forEach(function (s) { silBy[s.campaign] = s; });
+      var seen = {};
+      var names = [];
+      r.findings.forEach(function (f) { if (!seen[f.campaign]) { seen[f.campaign] = 1; names.push(f.campaign); } });
+      r.silent.forEach(function (s) { if (!seen[s.campaign]) { seen[s.campaign] = 1; names.push(s.campaign); } });
+      // clean campaigns come from the noLead list + a pass over nothing else; show flagged + silent first, then a single OK plate summary
+      names.forEach(function (n) {
+        var b = byC[n], s = silBy[n], cls = "plate", tags = [];
+        var on = !s;
+        if (b && b.tags.ZOMBIE) { cls += " hot"; tags.push('<span class="tag bad">ENDED — STILL SPENDING ×' + b.tags.ZOMBIE + "</span>"); }
+        if (b && b.tags.NOT_IN_PLAN) { cls += " hot ghost"; tags.push('<span class="tag bad">NOT IN YOUR PLAN ×' + b.tags.NOT_IN_PLAN + "</span>"); }
+        if (b && b.tags.BEFORE_START) { cls += " hot"; tags.push('<span class="tag bad">BEFORE ITS START</span>'); }
+        if (b && b.tags.OVER_CAP) { tags.push('<span class="tag amb">OVER CAP ×' + b.tags.OVER_CAP + "</span>"); }
+        if (s) { cls += " quiet"; tags.push('<span class="tag mut">SILENT ×' + s.n + "</span>"); }
+        plates.push('<div class="' + cls + '"><div class="top"><div class="sw ' + (on ? "onpos" : "offpos") + '" aria-hidden="true"><i></i></div><div><h4>' + esc(n) + "</h4><div class='st'>" + (b ? "$" + dollars(b.cents) + " flagged" : "no dollars flagged") + "</div></div></div>" + tags.join(" ") + "</div>");
+      });
+      plates.push('<div class="plate"><div class="top"><div class="sw onpos" aria-hidden="true"><i></i></div><div><h4>Everything else</h4><div class="st">matches the plan</div></div></div><span class="tag ok">OK</span></div>');
+    }
+    $("panel").innerHTML = plates.join("");
+
+    // findings table
+    var tb = $("findTable").querySelector("tbody"); tb.innerHTML = "";
+    r.findings.forEach(function (f) {
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td class="id">' + monthName(f.month) + "</td><td>" + esc(f.campaign) +
+        '</td><td><span class="chip ' + f.flag + '">' + FLAG[f.flag] + '</span><span class="why">' + esc(f.why) + "</span></td>" +
+        '<td class="money">$' + dollars(f.cents) + "</td>";
+      tb.appendChild(tr);
+    });
+    $("findH").textContent = "Findings (" + r.findings.length + ")";
+
+    // side lists
+    var nn = $("noLeadNote");
+    if (!wh && r.noLead.suppressed) { nn.style.display = "block"; nn.textContent = r.noLead.note; } else { nn.style.display = "none"; }
+    $("noLeadList").innerHTML = wh ? "" : r.noLead.rows.map(function (x) {
+      return "<li>" + monthName(x.month) + " · " + esc(x.campaign) + " — $" + dollars(x.cents) + ", 0 conversions</li>";
+    }).join("") || (r.noLead.suppressed ? "" : "<li>none at this dial</li>");
+    $("silentList").innerHTML = wh ? "" : r.silent.map(function (s) {
+      return "<li>" + esc(s.campaign) + " — " + s.n + " planned month" + (s.n === 1 ? "" : "s") + " with no spend: " + s.months.map(monthName).join(", ") + "</li>";
+    }).join("") || "<li>none — every planned month ran</li>";
+    $("refList").innerHTML = r.refused.map(function (x) {
+      return "<li>" + esc(x.file) + ".csv line " + x.line + " — " + esc(x.why) + "</li>";
+    }).join("") || "<li>none — every row read cleanly</li>";
+    var heldBits = r.held.map(function (x) { return "<li>" + esc(x.file) + ".csv line " + x.line + " — " + esc(x.why) + "</li>"; });
+    if (r.outOfWindow.n) heldBits.push("<li>" + r.outOfWindow.n + " rows before the window — $" + dollars(r.outOfWindow.cents) + " not audited (widen the window to include them)</li>");
+    $("heldList").innerHTML = heldBits.join("") || "<li>none</li>";
+
+    $("auditChips").innerHTML = r.selfAudit.checks.map(function (c) {
+      return '<span class="achip' + (c.pass ? "" : " bad") + '">' + (c.pass ? "✓ " : "✗ ") + esc(c.name) + " — " + esc(c.detail) + "</span>";
+    }).join("");
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  $("btnCsv").onclick = function () {
+    var r = state.report; if (!r || r.verdict === "WITHHELD") return;
+    var rows = [["Month", "Campaign", "Finding", "Why", "Dollars"]];
+    r.findings.forEach(function (f) { rows.push([f.month, f.campaign, FLAG[f.flag], f.why, (f.cents / 100).toFixed(2)]); });
+    var csv = rows.map(function (q) { return q.map(function (x) { return /[",\n]/.test(x) ? '"' + String(x).replace(/"/g, '""') + '"' : x; }).join(","); }).join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "zombie-ad-findings.csv"; a.click();
+  };
+  $("btnPrint").onclick = function () { print(); };
+})();
+</script>
+</body>
+</html>

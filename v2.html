@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>v2 — the ruthless rebuild (wrong the other way)</title>
+<style>body{font:15px/1.5 system-ui;margin:24px;max-width:720px}pre{background:#f2f0e8;padding:12px;overflow:auto;max-height:420px}b.warn{color:#b3362b}</style></head><body>
+<h1>Episode 51 — build v2 (prompt 2)</h1>
+<p><b class="warn">This build is WRONG THE OTHER WAY</b> and kept runnable so you can watch it accuse.
+Open <code>v2_engine.js</code> — every lie carries a <code>&lt;-- LIE</code> comment. It takes the single cheapest
+month any campaign ever had as the bar for every other month, calls every zero-conversion month "wasted in full"
+whatever the sales cycle, reads a Paused status on a history row as money currently burning, lets its buckets
+overlap so the same dollars get accused twice, and adds a flat 15% "management drag" it invented.</p>
+<p>Load the two sample files from <code>sample/</code> (or your own):</p>
+<p>plan: <input type="file" id="pl"> ads: <input type="file" id="ad"> <button id="go">Run v2</button></p>
+<pre id="out">—</pre>
+<script src="v2_engine.js"></script>
+<script>
+var tp=null,ta=null;function rd(i,cb){var x=new FileReader();x.onload=function(){cb(String(x.result))};x.readAsText(i.files[0])}
+document.getElementById("go").onclick=function(){var ip=document.getElementById("pl"),ia=document.getElementById("ad");
+if(!ip.files[0]||!ia.files[0]){alert("load both files");return}
+rd(ip,function(x){tp=x;rd(ia,function(y){ta=y;document.getElementById("out").textContent=JSON.stringify(V2.review(tp,ta),null,2)})})};
+</script></body></html>
