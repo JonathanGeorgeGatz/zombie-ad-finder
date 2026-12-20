@@ -16,4 +16,5 @@ var tp=null,ta=null;function rd(i,cb){var x=new FileReader();x.onload=function()
 document.getElementById("go").onclick=function(){var ip=document.getElementById("pl"),ia=document.getElementById("ad");
 if(!ip.files[0]||!ia.files[0]){alert("load both files");return}
 rd(ip,function(x){tp=x;rd(ia,function(y){ta=y;document.getElementById("out").textContent=JSON.stringify(V2.review(tp,ta),null,2)})})};
-</script></body></html>
+</script><script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
